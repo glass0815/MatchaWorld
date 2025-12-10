@@ -1,0 +1,63 @@
+# docker-compose.yml
+
+services:
+  # 데이터베이스 서비스 (MariaDB)
+    db:
+      image: mariadb:latest
+      container_name: matcha-db
+      restart: always
+      environment:
+        MYSQL_ROOT_PASSWORD: 1234
+        MYSQL_DATABASE: matcha_world_dev_db
+        TZ: Asia/Seoul
+      ports:
+      - "3306:3306" # 내 PC의 3306 포트와 컨테이너의 3306 포트를 연결
+      volumes:
+        - db_data:/var/lib/mysql  # DB 데이터를 내 PC에 저장하여 데이터 유지 안그럼 누군가 도커 없애버리면....ㅎ 큰일남..
+        - ./db:/docker-entrypoint-initdb.d
+          
+    # 백엔드 서비스 (Spring Boot)
+    backend:
+      build:
+        context: ./backend          # ✅ backend 폴더를 빌드 기준으로 명시
+        dockerfile: Dockerfile      # ✅ backend 내부의 Dockerfile 사용
+      container_name: matcha-backend
+      restart: always
+      depends_on:
+        - db
+      ports:
+        - "8080:8080"
+      volumes:
+        - ./backend/uploads:/app/uploads
+      environment:
+        SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/matcha_world_dev_db?allowPublicKeyRetrieval=true&useSSL=false
+        SPRING_DATASOURCE_USERNAME: root
+        SPRING_DATASOURCE_PASSWORD: 1234
+        SPRING_AI_OPENAI_API_KEY: ${SPRING_AI_OPENAI_API_KEY}
+        
+        # ✅ 타임존 및 JVM 설정 추가
+        TZ: Asia/Seoul
+        JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Seoul"
+
+    # AI 서비스 (FastAPI)
+    # ai:
+    #   build: ./ai
+    #   container_name: matcha-ai
+    #   restart: always
+    #   ports:
+    #     - "8000:8000"
+
+    # 프론트엔드 서비스 (React)
+    frontend:
+      build: ./frontend
+      container_name: matcha-frontend
+      restart: always
+      depends_on:
+        - backend # 백엔드 서비스가 시작된 후에 실행
+      ports:
+        - "3000:80" # 내 PC의 3000 포트로 접속 시, 컨테이너의 80 포트로 연결
+      volumes:
+        - ./frontend:/app   # 로컬 frontend 폴더를 컨테이너와 실시간 동기화
+
+volumes:
+  db_data:

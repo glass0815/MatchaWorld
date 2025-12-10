@@ -1,0 +1,17 @@
+# [서버 기본]
+fastapi                     # AI 서버의 핵심 웹 프레임워크
+uvicorn[standard]           # FastAPI를 실행하는 고성능 비동기 서버
+python-dotenv               # .env 파일로 환경 변수를 관리하는 도구
+
+# [핵심 AI 및 머신러닝]
+spacy                       # 텍스트 분석, ESG 카테고리 분류 등 자연어 처리(NLP)
+Pillow                      # 이미지 리사이징, 자르기 등 이미지 처리의 필수 라이브러리
+tensorflow                  # 텀블러/일회용컵 구분 등 딥러닝(CNN) 모델 실행
+scikit-learn                # 추천 시스템 등 일반 머신러닝 모델 개발
+pandas                      # 데이터 분석 및 가공 (표 형태 데이터 처리)
+openpyxl                    # pandas가 엑셀 파일을 읽고 쓸 때 필요한 라이브러리
+
+# [외부 서비스 연동]
+ncloud-sdk                  # 네이버 클라우드 Object Storage 연동 (사진 업로드/다운로드)
+mysql-connector-python      # MariaDB 데이터베이스 연결
+pytesseract                 # 이미지 속 글자 인식 (OCR)
